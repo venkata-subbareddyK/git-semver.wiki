@@ -123,11 +123,11 @@ ssh -T git@github.com
 
 ```
 git semver
-git semver init -ver=abcd.12adsfafsdasdfasd
-git semver init -ver=2.3.4-exp.234
+git semver init -ver=abc.123def
+git semver init -ver=1.2.3-exp.456    ----> test init set custom version
 git semver
-rm -rf .semver
-git semver init
+rm -rf .semver                        ----> remove the existing semver branch
+git semver init                       ----> test init sets default version
 git semver
 git semver bump pre
 git semver bump patch
@@ -138,11 +138,9 @@ git semver bump -pre=exp pre
 git semver bump pre
 git semver tag
 git semver push
-git semver tag -force
-git semver init -ver=3.0.0 -force
-git semver tag -force
+git semver init -ver=3.0.0 -force     ----> test init force version
+git semver tag -force                 ----> test force tag
 ```
 
 ### References:
-More readings on `git-semver` commands can be found [here](https://github.com/edgexfoundry/git-semver/blob/master/README.md)
-
+More readings on `git-semver` commands can be found [here](https://github.com/edgexfoundry/git-semver/blob/master/README.md).
