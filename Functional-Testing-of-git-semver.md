@@ -11,13 +11,13 @@ If you see a `semver` branch in a repository, that means `git-semver` is enabled
 - [git-semver Commands](#git-semver-commands)
 - [References](#references)
 
-Functional Testing of **git-semver** can be achieved in different ways, depending upon what you want to test. If you want to test git-semver for source code changes then need to follow one of the below approaches. In both of the below ways the only difference is how do we prepare/build the git-semver for the functional testing but the commands we use for testing are same.
-
+Functional Testing of **git-semver** can be achieved in different ways, depending upon what you want to test. If you want to test git-semver for the changes made on main source files(like of .go files) then need to follow the below approach.
 - [Test from Source Code](#test-from-source-code)
+
+If you want to test git-semver for the changes made on supportive source files(like of Dockerfile, Jenkinsfile, go.mod files) then need to follow the below approach.
 - [Test from a Dockerfile](#test-from-a-dockerfile)
 
 And the below approach can be used if you want to test any other pipeline or repository for semantic versioning by leveraging the `git-semver nexus image`.
-
 - [Test from a Nexus Image](#test-from-a-nexus-image)
 
 ### Common checks before proceeding for test:
@@ -28,22 +28,22 @@ And the below approach can be used if you want to test any other pipeline or rep
 4. We will be using both of the above local clones to bind mount in further levels of the testing.
 
 ### Test from Source Code:
-This section describes the process on how to build `git-semver` from the source directly and test git-semver functionality for changes made in source code.
+This section describes the process on how to build `git-semver` from the source directly and test git-semver functionality for changes made in main source code files.
 
 * Start the proceedings from the git-semver clone directory.  
 `cd ~/git-semver`
 * Start a golang container, with required arguments.  
-All the testing we perform here is within the context of the container, so it should have access to git-semver source code, test repo and ssh-keys as well.  
+All the testing we perform here is within the context of the container, so it should have access to git-semver source code, test repo and ssh-keys as well, so we will bind mount all these directories to different paths within the container.  
 ```
 docker container run \
 --rm \
 -it \
 --env HTTP_PROXY \
 --env HTTPS_PROXY \
--e SEMVER_DEBUG=on \                      ----> set the debug flag on
--v $PWD:/go/src/sandbox \                 ----> bind mount git-semver clone to /go/src/sandbox
--v ~/.ssh:/root/.ssh \                    ----> bind mount your user's .ssh directory
--v ~/PARENT_DIR/test_repo:/test_repo \    ----> bind mount test repo clone
+-e SEMVER_DEBUG=on \
+-v $PWD:/go/src/sandbox \
+-v ~/.ssh:/root/.ssh \
+-v ~/PARENT_DIR/test_repo:/test_repo \
 -w /go/src/sandbox \
 golang:1.12-alpine /bin/sh
 ```
@@ -52,7 +52,7 @@ golang:1.12-alpine /bin/sh
 export CGO_ENABLED=0
 export GO111MODULE=on
 apk add --no-cache git openssh-client
-go build -v -o /usr/local/bin/git-semver  ----> build git-semver with go build command
+go build -v -o /usr/local/bin/git-semver
 ```
 * Check the connection to GitHub with SSH, inside the container.
 ```
@@ -65,7 +65,7 @@ ssh -T git@github.com
 `cd ~/test_repo`
 
 ### Test from a Dockerfile:
-This section describes the process on how we can leverage the `Dockerfile` available from the repository to build the `git-semver`.
+This section describes the process on how we can leverage the `Dockerfile` available from the repository to build the `git-semver` and test git-semver functionality for changes made in supportive source code files.
 
 * Change to git-semver clone directory, build the docker image based out on the Dockerfile and tag it as `gitsemver:latest`.  
 `
@@ -78,17 +78,17 @@ docker image build \
 -t gitsemver:latest .
 ```
 * Start the container with the image we built, by providing required arguments.  
-All the testing we perform here is within the context of the container, so it should have access to git-semver source code, test repo and ssh-keys as well.    
+All the testing we perform here is within the context of the container, so it should have access to git-semver source code, test repo and ssh-keys as well, so we will bind mount all these directories to different paths within the container.  
 ```
 docker container run \
 --rm \
 -it \
 --env http_proxy \
 --env https_proxy \
--e SEMVER_DEBUG=on \                      ----> set the debug flag on
--v $PWD:/go/src/sandbox \                 ----> bind mount git-semver clone to /go/src/sandbox
--v ~/.ssh:/root/.ssh \                    ----> bind mount your user's .ssh directory
--v ~/PARENT_DIR/test_repo:/test_repo \    ----> bind mount test repo clone
+-e SEMVER_DEBUG=on \
+-v $PWD:/go/src/sandbox \
+-v ~/.ssh:/root/.ssh \
+-v ~/PARENT_DIR/test_repo:/test_repo \
 -w /go/src/sandbox \
 gitsemver:latest /bin/sh
 ```
